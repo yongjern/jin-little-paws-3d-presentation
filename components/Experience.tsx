@@ -34,9 +34,10 @@ function CameraDirector({selected,mode,orbit}:{selected:RoomId|null;mode:Mode;or
   return null;
 }
 
-function WalkController({active,move,selected,obstacles}:{active:boolean;move:React.MutableRefObject<[number,number]>;selected:RoomId|null;obstacles:Footprint[]}) {
+function WalkController({destination,move,obstacles}:{destination:{id:RoomId}|null;move:React.MutableRefObject<[number,number]>;obstacles:Footprint[]}) {
   const {camera,gl}=useThree(); const keys=useRef<Record<string,boolean>>({}); const yaw=useRef(0);const pitch=useRef(0);const dragging=useRef(false);const last=useRef<[number,number]>([0,0]);
-  useEffect(()=>{if(!active)return;const [x,z]=walkSpawns[selected||"entrance"];camera.position.set(x,1.62,z);yaw.current=0;pitch.current=0},[active,camera]);
+  const active=destination!==null;
+  useEffect(()=>{if(!destination)return;const [x,z]=walkSpawns[destination.id];camera.position.set(x,1.62,z);yaw.current=0;pitch.current=0},[destination,camera]);
   useEffect(()=>{
     const down=(e:KeyboardEvent)=>{keys.current[e.code]=true};const up=(e:KeyboardEvent)=>{keys.current[e.code]=false};
     const pd=(e:PointerEvent)=>{if(!active)return;dragging.current=true;last.current=[e.clientX,e.clientY]};
@@ -125,6 +126,7 @@ export default function Experience(){
   const [selected,setSelected]=useState<RoomId|null>(null);const [mode,updateMode]=useState<Mode>("orbit");const [hidden,setHidden]=useState<Set<RoomId>>(new Set());const [isolated,setIsolated]=useState<RoomId|null>(null);
   const [hoveredRoom,setHoveredRoom]=useState<RoomId|null>(null);
   const [focusedFixture,setFocusedFixture]=useState<string|null>(null);
+  const [walkDestination,setWalkDestination]=useState<{id:RoomId}|null>(null);
   const [layers,setLayers]=useState<Layers>({walls:true,transparentWalls:false,roof:false,furniture:true,labels:true,zones:true,hamsters:true});const [palette,setPalette]=useState<PaletteName>("warm");const [evening,setEvening]=useState(false);const [light,setLight]=useState(1);
   const [touring,setTouring]=useState(false);const [tourIndex,setTourIndex]=useState(0);const [paused,setPaused]=useState(false);const orbit=useRef<any>(null);const move=useRef<[number,number]>([0,0]);const [webgl,setWebgl]=useState<boolean|null>(null);const [visible,setVisible]=useState(true);
   useEffect(()=>{setWebgl(supportsWebGL());const onVisibility=()=>setVisible(!document.hidden);document.addEventListener("visibilitychange",onVisibility);return()=>document.removeEventListener("visibilitychange",onVisibility)},[]);
@@ -132,26 +134,31 @@ export default function Experience(){
   const choose=useCallback((id:RoomId)=>{setSelected(id)},[]);
   const setMode=(next:Mode)=>{
     if(next===mode)return;
+    setWalkDestination(next==="walk"?{id:selected??"entrance"}:null);
     setHoveredRoom(null);setFocusedFixture(null);updateMode(next);
+  };
+  const walkHere=(id:RoomId)=>{
+    setWalkDestination({id});setHoveredRoom(null);updateMode("walk");
+    if(mode!=="walk")setFocusedFixture(null);
   };
   useEffect(()=>{if(!touring||paused)return;setSelected(tour[tourIndex]);const t=window.setTimeout(()=>setTourIndex(i=>i===tour.length-1?i:i+1),6500);return()=>clearTimeout(t)},[touring,tourIndex,paused]);
   const resetView=()=>{setSelected(null);setMode("orbit");if(orbit.current){orbit.current.reset()}};
   if(webgl===false)return <main className="fallback"><div><span>●</span><h1>A 3D-capable browser is needed</h1><p>Please open this presentation in a current Chromium browser with WebGL enabled.</p></div></main>;
   return <main className={`experience mode-${mode}`}>
     <a className="skip" href="#controls">Skip to controls</a>
-    <Canvas shadows frameloop={visible?"always":"never"} camera={{position:[16,17,22],fov:42,near:.1,far:100}} dpr={[1,1.75]} gl={{antialias:true,powerPreference:"high-performance"}}>
+    <Canvas className="scene-canvas" shadows frameloop={visible?"always":"never"} camera={{position:[16,17,22],fov:42,near:.1,far:100}} dpr={[1,1.75]} gl={{antialias:true,powerPreference:"high-performance"}}>
       <Suspense fallback={null}>
         <ShopScene selected={selected} hoveredRoom={mode==="top"?hoveredRoom:null} labelFocus={touring?selected:null} onSelect={choose} mode={mode} hidden={hidden} isolated={isolated} layers={{...layers,labels:started&&layers.labels,zones:started&&layers.zones}} palette={palette} evening={evening} light={light}/>
         <CameraDirector selected={selected} mode={mode} orbit={orbit}/>
-        <WalkController active={mode==="walk"} move={move} selected={selected} obstacles={obstacles}/>
+        <WalkController destination={walkDestination} move={move} obstacles={obstacles}/>
         <OrbitControls ref={orbit} enabled={started&&mode==="orbit"} makeDefault minDistance={8} maxDistance={42} maxPolarAngle={Math.PI*.48} minPolarAngle={.18} target={[0,0,-.3]} enableDamping dampingFactor={.075}/>
-        <SceneFocus mode={mode} enabled={started&&(mode==="top"||(layers.labels&&layers.furniture))} hidden={hidden} isolated={isolated} onRoom={setHoveredRoom} onFixture={setFocusedFixture}/>
+        <SceneFocus mode={mode} enabled={started&&(mode==="top"||(layers.furniture&&(mode==="walk"||layers.labels)))} hidden={hidden} isolated={isolated} onRoom={setHoveredRoom} onFixture={setFocusedFixture}/>
         {mode!=="top"&&<><EffectComposer multisampling={0}><N8AO aoRadius={1.7} intensity={1.15}/><SMAA/></EffectComposer><AdaptiveDpr pixelated/></>}
         <Preload all/>
       </Suspense>
     </Canvas>
     <Loader/>
-    <Hud started={started} setStarted={setStarted} selected={selected} hoveredRoom={mode==="top"?hoveredRoom:null} focusedFixture={focusedFixture} onSelect={choose} onClose={()=>setSelected(null)} mode={mode} setMode={setMode} resetView={resetView}
+    <Hud started={started} setStarted={setStarted} selected={selected} hoveredRoom={mode==="top"?hoveredRoom:null} focusedFixture={focusedFixture} onSelect={choose} onWalkHere={walkHere} onClose={()=>setSelected(null)} mode={mode} setMode={setMode} resetView={resetView}
       layers={layers} setLayers={setLayers} hidden={hidden} setHidden={setHidden} isolated={isolated} setIsolated={setIsolated}
       palette={palette} setPalette={setPalette} evening={evening} setEvening={setEvening} light={light} setLight={setLight}
       touring={touring} setTouring={setTouring} tourIndex={tourIndex} setTourIndex={setTourIndex} paused={paused} setPaused={setPaused} move={move}/>
