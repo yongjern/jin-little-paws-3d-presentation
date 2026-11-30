@@ -15,7 +15,8 @@ procedural 3D environment without remote models or textures.
   click or tap it to keep its details open. Click a room in Dollhouse, or
   double-click in Walk inside. The room index can also locate, isolate or hide rooms.
 - **Fixture focus:** hover over a fixture in Dollhouse or aim at it in Walk inside
-  to see its name. Press `P` in Walk inside to pick up or put down a hamster.
+  to see its name. The center ring stays visible in Walk inside even when room
+  labels or furniture are hidden. Press `P` to pick up or put down a hamster.
 - **Detailed access:** visible hinged doors and walk-through openings for both
   grooming rooms, breakroom, staff WC, secure two-stage hamster-hotel entry,
   storage, enrichment, boarding and food-preparation circulation.
@@ -88,6 +89,10 @@ environment variables, remote assets or custom build command are required.
 - Search, hide, isolate and restore operate from the room drawer.
 - Roof, walls, furniture, zones, labels and hamster layers toggle independently.
 - Walk mode responds to keyboard, dragging and the mobile joystick without leaving the shell.
+- In Walk inside, turn off Floating room labels and aim at a retail shelf: the center ring and fixture name still appear. Hiding furniture clears the name but leaves the ring.
+- Use Walk here from a room card while already walking to jump to that room. In the room drawer, Show restores a room even if another room is isolated.
+- The former service sink location is walkable, and the pet-accessories display beside Grooming Room 2 follows its furniture visibility and collision settings.
+- In Walk inside, retail wall racks face the shop interior, shelf seams stay clean, and products sit on the boards.
 - Every modeled door opening is accessible in walk mode, including the staff WC.
 - Top Plan enters a north-oriented overhead view with pan and zoom.
 - The guided tour reaches all 13 spaces; previous, next, pause, replay and exit work.

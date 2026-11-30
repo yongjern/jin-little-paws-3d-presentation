@@ -52,7 +52,7 @@ export const doors=partitions.flatMap(({axis,fixed,gaps})=>gaps.map(([center,wid
 
 const retailRuns=[-3.85,-1.28,1.28,3.85].map(x=>footprint(x,6.42,.91,4.35));
 const offers=[-3.85,3.85].map(x=>footprint(x,8.98,.91,.69));
-const retailWalls=[footprint(-5.65,6.37,.48,4.78),footprint(5.65,6.37,.48,4.78,Math.PI),footprint(-4.15,10.61,.48,3.15,-Math.PI/2)];
+const retailWalls=[footprint(-5.65,6.37,.48,4.78),footprint(5.65,6.37,.48,4.78,Math.PI),footprint(-4.15,10.61,.48,3.15,Math.PI/2)];
 const counter=Array.from({length:15},(_,i)=>{
   const t=(i+.5)/15*Math.PI;
   return footprint(1.72*Math.cos(t)-.17,.02+1.12*Math.sin(t),.46,.44,Math.atan2(1.12*Math.cos(t),-1.72*Math.sin(t))*-1);
@@ -65,8 +65,8 @@ const suites=[-10.21,-6.48].flatMap((z,row)=>Array.from({length:6},(_,i)=>
 
 export const fixtures={
   retailRuns,offers,retailWalls,scale:footprint(-1.8,9.94,.64,.54),
-  counter,rearShelf:footprint(-.98,-2.42,1.34,.42),wash:footprint(2.37,.65,.67,.57),water:footprint(5.47,1.47,.54,.55),seats,
-  grooming1,grooming2,stairs:footprint(-5.39,3.42,.98,1.28),
+  counter,rearShelf:footprint(-.98,-2.42,1.34,.42),water:footprint(5.47,1.47,.54,.55),seats,
+  grooming1,grooming2,accessories:footprint(-5.58,3.42,1.28,.58,Math.PI/2),
   staffCounter:footprint(-.25,-5.27,2.97,.61),staffTable:footprint(.5,-3.22,1.18,.54),
   toilet:footprint(2.2,-5.04,.68,.95),basin:footprint(2.75,-3.59,.39,.54),
   storage:[footprint(5.57,-4.27,.62,2.52),footprint(4.96,-3.35,.6,.7)],
@@ -76,8 +76,8 @@ export const fixtures={
 
 const roomFixtures:Record<RoomId,Footprint[]>={
   entrance:[fixtures.scale],retail:[...retailRuns,...offers,...retailWalls],
-  service:[...counter,fixtures.rearShelf,fixtures.wash],waiting:[...seats,fixtures.water],
-  grooming1:Object.values(grooming1),grooming2:[...Object.values(grooming2),fixtures.stairs],
+  service:[...counter,fixtures.rearShelf],waiting:[...seats,fixtures.water],
+  grooming1:Object.values(grooming1),grooming2:[...Object.values(grooming2),fixtures.accessories],
   breakroom:[fixtures.staffCounter,fixtures.staffTable],wc:[fixtures.toilet,fixtures.basin],secure:[],storage:fixtures.storage,
   boarding:suites,enrichment:fixtures.enrichment,foodprep:[...fixtures.prep,fixtures.fridge],
 };
