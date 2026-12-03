@@ -6,6 +6,9 @@ procedural 3D environment without remote models or textures.
 
 ## Main functions
 
+- **Reference plan:** choose **Open floor plan** on the welcome menu to view the PNG in a new tab.
+- **Grooming hoses:** select either grooming room and toggle **Rinse hose** in its room card. Each hose shows a lightweight spray effect without simulating water.
+- **Staff supplies:** the preparation area has washing and portioning supplies; the storage room holds boxed stock, feed and bedding bags, and lidded totes.
 - **Three viewing modes:** orbiting dollhouse, true top-plan view, and
   first-person walkthrough.
 - **13-stop guided tour:** entrance, retail, service, waiting, two grooming
@@ -84,6 +87,9 @@ environment variables, remote assets or custom build command are required.
 
 ## Test checklist
 
+- From the welcome menu, **Open floor plan** opens the PNG in a separate tab.
+- Open Grooming Room 1 and turn on **Rinse hose**. Room 2 starts off; toggling it does not change Room 1. Turn each off and confirm its spray disappears.
+- Inspect the prep worktop and storage shelves in Walk inside; the new supplies stay on the fixtures and leave the aisles clear.
 - Orbit, pan, zoom and reset work with mouse and touch.
 - Every labelled room opens the correct information panel.
 - Search, hide, isolate and restore operate from the room drawer.
