@@ -9,7 +9,8 @@ import { PaletteName, palettes, RoomId, rooms } from "@/data/shop";
 import { clearAt, doors, entrance, fixtures, type Footprint, secureDoorX, SHOP, walkObstacles, walls as planWalls } from "@/data/floorPlan";
 
 export type Layers = { walls:boolean; transparentWalls:boolean; roof:boolean; furniture:boolean; labels:boolean; zones:boolean; hamsters:boolean };
-type Props = { selected:RoomId|null; labelFocus:RoomId|null; hoveredRoom:RoomId|null; onSelect:(id:RoomId)=>void; mode:"orbit"|"top"|"walk"; hidden:Set<RoomId>; isolated:RoomId|null; layers:Layers; palette:PaletteName; evening:boolean; light:number };
+export type GroomingRoomId = "grooming1" | "grooming2";
+type Props = { selected:RoomId|null; labelFocus:RoomId|null; hoveredRoom:RoomId|null; onSelect:(id:RoomId)=>void; mode:"orbit"|"top"|"walk"; hidden:Set<RoomId>; isolated:RoomId|null; layers:Layers; palette:PaletteName; evening:boolean; light:number; hoses:Record<GroomingRoomId,boolean> };
 
 const Box = ({p,s,c,rough=0.72,metal=0,rot=[0,0,0]}:{p:[number,number,number];s:[number,number,number];c:string;rough?:number;metal?:number;rot?:[number,number,number]}) => (
   <mesh position={p} rotation={rot} castShadow receiveShadow>
@@ -166,9 +167,30 @@ function PetAccessories({wood,accent}:{wood:string;accent:string}) {
   </NamedFixture></Placed>;
 }
 
-function Grooming({id,wood,accent}:{id:"grooming1"|"grooming2";wood:string;accent:string}) {
+const hoseCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(.13,.93,-.27),new THREE.Vector3(.15,1.04,-.28),
+  new THREE.Vector3(.08,1.2,-.24),new THREE.Vector3(0,1.22,-.15),
+]);
+const spraySegments=new Float32Array(Array.from({length:5},(_,i)=>{
+  const spread=i-2;
+  return [spread*.005,1.19,-.105,spread*.043,.945,.035+Math.abs(spread)*.016];
+}).flat());
+
+function GroomingHose({on}:{on:boolean}) {
+  return <NamedFixture name="Rinse Hose">
+    <mesh><tubeGeometry args={[hoseCurve,12,.014,6,false]}/><meshStandardMaterial color="#4d6469"/></mesh>
+    <Box p={[0,1.211,-.13]} s={[.052,.047,.075]} c="#8b9c9e" metal={.6} rot={[.67,0,0]}/>
+    {on&&<lineSegments raycast={()=>null}>
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[spraySegments,3]}/></bufferGeometry>
+      <lineBasicMaterial color="#88e6ff" toneMapped={false}/>
+    </lineSegments>}
+  </NamedFixture>;
+}
+
+function Grooming({id,wood,accent,hoseOn}:{id:GroomingRoomId;wood:string;accent:string;hoseOn:boolean}) {
   const {table,cabinet,locker}=fixtures[id];
   return <><NamedFixture name="Grooming Sink"><Sink f={cabinet} c="#d1d9d9"/></NamedFixture><NamedFixture name="Equipment Storage"><Cabinet f={locker} h={1.54} c="#8da9b7"/></NamedFixture>
+    <Placed f={cabinet}><GroomingHose on={hoseOn}/></Placed>
     <Placed f={table}><NamedFixture name="Grooming Table"><Box p={[0,.8,0]} s={[table.w,.12,table.d]} c={accent}/><Box p={[0,.38,0]} s={[.14,.76,.14]} c="#7c7f7d" metal={.7}/>
       <Box p={[-.53,1.14,-.3]} s={[.05,.68,.05]} c="#a5adad" metal={.7}/><Box p={[-.24,1.46,-.3]} s={[.62,.05,.05]} c="#a5adad" metal={.7}/>
     </NamedFixture></Placed>
@@ -189,6 +211,55 @@ function HotelSuites({wood,accent}:{wood:string;accent:string}) {
   </group></NamedFixture></Placed>)}</>;
 }
 
+function PrepSupplies() {
+  return <>
+    <Placed f={fixtures.prep[0]}>
+      <NamedFixture name="Cleaning Supplies">
+        <Box p={[-.68,.953,.03]} s={[.24,.046,.15]} c="#d0b868"/>
+        <Box p={[.59,1.07,-.12]} s={[.16,.28,.16]} c="#6c9d98"/>
+        <Box p={[.59,1.226,-.12]} s={[.07,.033,.073]} c="#e9ede7"/>
+        <Box p={[.59,1.254,-.077]} s={[.06,.027,.15]} c="#e9ede7"/>
+      </NamedFixture>
+    </Placed>
+    <Placed f={fixtures.prep[1]}>
+      <NamedFixture name="Portioning Board"><Box p={[-.02,.957,-.35]} s={[.47,.054,.62]} c="#ba9065"/></NamedFixture>
+      <NamedFixture name="Feeding Bowls">{[.29,.63].map(z=><group key={z} position={[-.08,0,z]}>
+        <mesh position={[0,.983,0]}><cylinderGeometry args={[.127,.088,.101,14,1,true]}/><meshStandardMaterial color="#899a9b" metalness={.55} side={THREE.DoubleSide}/></mesh>
+        <mesh position={[0,.939,0]}><cylinderGeometry args={[.089,.089,.01,14]}/><meshStandardMaterial color="#899a9b" metalness={.55}/></mesh>
+      </group>)}</NamedFixture>
+      <NamedFixture name="Ingredient Canister"><TreatJar p={[.056,1.08,-1.02]} color="#79958a"/></NamedFixture>
+    </Placed>
+  </>;
+}
+
+function StorageFixtures({wood}:{wood:string}) {
+  const [rack,bin]=fixtures.storage;
+  return <>
+    <Placed f={rack}>
+      <NamedFixture name="Stock Shelving">
+        {[.14,.93,1.76].map(y=><Box key={y} p={[0,y,0]} s={[rack.w,.075,rack.d]} c={wood}/>)}
+        <Box p={[.275,.94,0]} s={[.07,1.85,rack.d]} c={wood}/>
+      </NamedFixture>
+      {[-.78,0,.78].map((z,i)=><group key={z} position={[-.04,0,z]} rotation={[0,-Math.PI/2,0]}>
+        <NamedFixture name="Supply Carton">
+          <Box p={[0,.36,0]} s={[.58,.365,.45]} c={i===1?"#b1916e":"#c8a77e"}/>
+          <Box p={[0,.544,0]} s={[.075,.006,.45]} c="#e3cfac"/>
+          <Box p={[.11,.39,.226]} s={[.17,.08,.008]} c="#efe5d3"/>
+        </NamedFixture>
+        <FoodBag p={[0,1.165,0]} color={i===1?"#d5b56b":"#839e8b"} label={i===1?"Feed Stock":"Bedding Stock"}/>
+      </group>)}
+      <NamedFixture name="Lidded Stock Totes">{[-.53,.53].map(z=><group key={z} position={[-.04,0,z]}>
+        <Box p={[0,1.92,0]} s={[.42,.25,.65]} c="#839791"/>
+        <Box p={[0,2.064,0]} s={[.47,.044,.69]} c="#526a66"/>
+      </group>)}</NamedFixture>
+    </Placed>
+    <NamedFixture name="Bulk Supply Bin">
+      <Cabinet f={bin} h={.64} c="#9caba8" top="#536d68"/>
+      <Placed f={bin}><Box p={[-.303,.5,0]} s={[.015,.09,.23]} c="#465e59"/></Placed>
+    </NamedFixture>
+  </>;
+}
+
 function BackFixtures({wood,accent,visible}:{wood:string;accent:string;visible:(id:RoomId)=>boolean}) {
   return <>
     {visible("boarding")&&<HotelSuites wood={wood} accent={accent}/>}
@@ -204,13 +275,11 @@ function BackFixtures({wood,accent,visible}:{wood:string;accent:string;visible:(
       <NamedFixture name="Refrigerator"><Cabinet f={fixtures.fridge} h={1.92} c="#c8cece"/>
         <Placed f={fixtures.fridge}><Box p={[-.46,1.28,0]} s={[.025,.025,.99]} c="#8c999a"/>{[1.1,1.46].map(y=><Box key={y} p={[-.49,y,.34]} s={[.07,.2,.035]} c="#747e80"/>)}</Placed>
       </NamedFixture>
+      <PrepSupplies/>
     </>}
     {visible("breakroom")&&<><Sink f={fixtures.staffCounter} c={wood}/><Cabinet f={fixtures.staffTable} h={.77} c={accent} top="#e8e3d9"/></>}
     {visible("wc")&&<StaffWC wood={wood}/>}
-    {visible("storage")&&fixtures.storage.map((f,i)=><Placed key={i} f={f}>
-      {[.14,.93,1.76].map(y=><Box key={y} p={[0,y,0]} s={[f.w,.075,f.d]} c={wood}/>)}<Box p={[0,.94,0]} s={[i?f.w:.07,1.85,i?.07:f.d]} c={wood}/>
-      {[-1,1].map(k=><Box key={k} p={[i?k*.43:0,1.08,i?0:k*.58]} s={[.28,.25,.31]} c="#cbb99b"/>)}
-    </Placed>)}
+    {visible("storage")&&<StorageFixtures wood={wood}/>}
   </>;
 }
 
@@ -305,7 +374,7 @@ function Architecture({wall,floor,wood,accent,wallOpacity,roof,walls,showSign}:{
   </>;
 }
 
-export default function ShopScene({selected,labelFocus,hoveredRoom,onSelect,mode,hidden,isolated,layers,palette,evening,light}:Props) {
+export default function ShopScene({selected,labelFocus,hoveredRoom,onSelect,mode,hidden,isolated,layers,palette,evening,light,hoses}:Props) {
   const p=palettes[palette]; const isVisible=(id:RoomId)=>!hidden.has(id)&&(!isolated||isolated===id);
   const top=mode==="top", walkMode=mode==="walk";
   const env=evening?"#25302f":"#e8eee6";
@@ -323,8 +392,8 @@ export default function ShopScene({selected,labelFocus,hoveredRoom,onSelect,mode
       {isVisible("retail")&&<RetailFixtures wood={p.wood} accent={p.accent}/>} 
       {isVisible("service")&&<ServiceCounter wood={p.wood} accent={p.accent}/>} 
       {isVisible("waiting")&&<Waiting wood={p.wood} accent={p.accent}/>} 
-      {isVisible("grooming1")&&<Grooming id="grooming1" wood={p.wood} accent={p.accent}/>}
-      {isVisible("grooming2")&&<Grooming id="grooming2" wood={p.wood} accent={p.accent}/>}
+      {isVisible("grooming1")&&<Grooming id="grooming1" wood={p.wood} accent={p.accent} hoseOn={hoses.grooming1}/>}
+      {isVisible("grooming2")&&<Grooming id="grooming2" wood={p.wood} accent={p.accent} hoseOn={hoses.grooming2}/>}
       <BackFixtures wood={p.wood} accent={p.accent} visible={isVisible}/>
     </>}
     <RoomZones selected={selected} focus={labelFocus} hoveredRoom={hoveredRoom} top={top} onSelect={onSelect} walkMode={walkMode} hidden={hidden} isolated={isolated} show={layers.zones}/>

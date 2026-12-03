@@ -5,7 +5,7 @@ import { AdaptiveDpr, OrbitControls, Preload, useProgress } from "@react-three/d
 import { EffectComposer, N8AO, SMAA } from "@react-three/postprocessing";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import ShopScene, { Layers } from "./ShopScene";
+import ShopScene, { type GroomingRoomId, type Layers } from "./ShopScene";
 import Hud from "./Hud";
 import { PaletteName, roomById, RoomId, rooms, tour } from "@/data/shop";
 import { clearAt, type Footprint, SHOP, walkObstacles, walkSpawns } from "@/data/floorPlan";
@@ -126,6 +126,7 @@ export default function Experience(){
   const [selected,setSelected]=useState<RoomId|null>(null);const [mode,updateMode]=useState<Mode>("orbit");const [hidden,setHidden]=useState<Set<RoomId>>(new Set());const [isolated,setIsolated]=useState<RoomId|null>(null);
   const [hoveredRoom,setHoveredRoom]=useState<RoomId|null>(null);
   const [focusedFixture,setFocusedFixture]=useState<string|null>(null);
+  const [hoses,setHoses]=useState<Record<GroomingRoomId,boolean>>({grooming1:false,grooming2:false});
   const [walkDestination,setWalkDestination]=useState<{id:RoomId}|null>(null);
   const [layers,setLayers]=useState<Layers>({walls:true,transparentWalls:false,roof:false,furniture:true,labels:true,zones:true,hamsters:true});const [palette,setPalette]=useState<PaletteName>("warm");const [evening,setEvening]=useState(false);const [light,setLight]=useState(1);
   const [touring,setTouring]=useState(false);const [tourIndex,setTourIndex]=useState(0);const [paused,setPaused]=useState(false);const orbit=useRef<any>(null);const move=useRef<[number,number]>([0,0]);const [webgl,setWebgl]=useState<boolean|null>(null);const [visible,setVisible]=useState(true);
@@ -148,7 +149,7 @@ export default function Experience(){
     <a className="skip" href="#controls">Skip to controls</a>
     <Canvas className="scene-canvas" shadows frameloop={visible?"always":"never"} camera={{position:[16,17,22],fov:42,near:.1,far:100}} dpr={[1,1.75]} gl={{antialias:true,powerPreference:"high-performance"}}>
       <Suspense fallback={null}>
-        <ShopScene selected={selected} hoveredRoom={mode==="top"?hoveredRoom:null} labelFocus={touring?selected:null} onSelect={choose} mode={mode} hidden={hidden} isolated={isolated} layers={{...layers,labels:started&&layers.labels,zones:started&&layers.zones}} palette={palette} evening={evening} light={light}/>
+        <ShopScene selected={selected} hoveredRoom={mode==="top"?hoveredRoom:null} labelFocus={touring?selected:null} onSelect={choose} mode={mode} hidden={hidden} isolated={isolated} layers={{...layers,labels:started&&layers.labels,zones:started&&layers.zones}} palette={palette} evening={evening} light={light} hoses={hoses}/>
         <CameraDirector selected={selected} mode={mode} orbit={orbit}/>
         <WalkController destination={walkDestination} move={move} obstacles={obstacles}/>
         <OrbitControls ref={orbit} enabled={started&&mode==="orbit"} makeDefault minDistance={8} maxDistance={42} maxPolarAngle={Math.PI*.48} minPolarAngle={.18} target={[0,0,-.3]} enableDamping dampingFactor={.075}/>
@@ -160,6 +161,7 @@ export default function Experience(){
     <Loader/>
     <Hud started={started} setStarted={setStarted} selected={selected} hoveredRoom={mode==="top"?hoveredRoom:null} focusedFixture={focusedFixture} onSelect={choose} onWalkHere={walkHere} onClose={()=>setSelected(null)} mode={mode} setMode={setMode} resetView={resetView}
       layers={layers} setLayers={setLayers} hidden={hidden} setHidden={setHidden} isolated={isolated} setIsolated={setIsolated}
+      hoses={hoses} toggleHose={id=>setHoses(current=>({...current,[id]:!current[id]}))}
       palette={palette} setPalette={setPalette} evening={evening} setEvening={setEvening} light={light} setLight={setLight}
       touring={touring} setTouring={setTouring} tourIndex={tourIndex} setTourIndex={setTourIndex} paused={paused} setPaused={setPaused} move={move}/>
   </main>;
