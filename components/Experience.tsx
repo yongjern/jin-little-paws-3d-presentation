@@ -149,7 +149,7 @@ export default function Experience(){
     <a className="skip" href="#controls">Skip to controls</a>
     <Canvas className="scene-canvas" shadows frameloop={visible?"always":"never"} camera={{position:[16,17,22],fov:42,near:.1,far:100}} dpr={[1,1.75]} gl={{antialias:true,powerPreference:"high-performance"}}>
       <Suspense fallback={null}>
-        <ShopScene selected={selected} hoveredRoom={mode==="top"?hoveredRoom:null} labelFocus={touring?selected:null} onSelect={choose} mode={mode} hidden={hidden} isolated={isolated} layers={{...layers,labels:started&&layers.labels,zones:started&&layers.zones}} palette={palette} evening={evening} light={light} hoses={hoses}/>
+        <ShopScene selected={selected} hoveredRoom={mode==="top"?hoveredRoom:null} labelFocus={touring?selected:null} onSelect={choose} mode={mode} hidden={hidden} isolated={isolated} layers={{...layers,transparentWalls:layers.transparentWalls||touring,labels:started&&layers.labels,zones:started&&layers.zones}} palette={palette} evening={evening} light={light} hoses={hoses}/>
         <CameraDirector selected={selected} mode={mode} orbit={orbit}/>
         <WalkController destination={walkDestination} move={move} obstacles={obstacles}/>
         <OrbitControls ref={orbit} enabled={started&&mode==="orbit"} makeDefault minDistance={8} maxDistance={42} maxPolarAngle={Math.PI*.48} minPolarAngle={.18} target={[0,0,-.3]} enableDamping dampingFactor={.075}/>

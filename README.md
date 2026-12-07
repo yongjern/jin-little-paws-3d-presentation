@@ -11,7 +11,8 @@ procedural 3D environment without remote models or textures.
 - **Staff supplies:** the preparation area has washing and portioning supplies; the storage room holds boxed stock, feed and bedding bags, and lidded totes.
 - **Three viewing modes:** orbiting dollhouse, true top-plan view, and
   first-person walkthrough.
-- **13-stop guided tour:** entrance, retail, service, waiting, two grooming
+- **13-stop guided tour:** walls turn transparent automatically during the tour.
+  Visit the entrance, retail, service, waiting, two grooming
   rooms, breakroom, staff WC, secure hamster-hotel entrance, storage, boarding,
   enrichment, and food preparation.
 - **Room interaction:** hover over a room in Top plan to preview its details, or
@@ -107,6 +108,7 @@ environment variables, remote assets or custom build command are required.
 - Every modeled door opening is accessible in walk mode, including the staff WC.
 - Top Plan enters a north-oriented overhead view with pan and zoom.
 - The guided tour reaches all 13 spaces; previous, next, pause, replay and exit work.
+- Walls become transparent during the guided tour and return to the selected wall setting on exit.
 - Day/evening modes, intensity and all three material presets update the scene.
 - Fullscreen, keyboard focus, reduced motion and WebGL fallback behave correctly.
 - Layout is usable at desktop, tablet and phone widths in Chromium.
