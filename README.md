@@ -26,7 +26,8 @@ procedural 3D environment without remote models or textures.
 - **Presentation layers:** walls, transparent X-ray walls, ceiling, furniture,
   room zones, labels, hamsters and animations.
 - **Layers panel:** choose **Layers** to open layer controls in the right-side
-  detail area; room details return when the panel closes.
+  detail area, including independent rinse-hose controls for both grooming
+  rooms; room details return when the panel closes.
 - **Design controls:** three coordinated material schemes, lighting intensity,
   and day/evening modes.
 - **Responsive controls:** keyboard and mouse on desktop; swipe look and touch
@@ -90,7 +91,7 @@ environment variables, remote assets or custom build command are required.
 ## Test checklist
 
 - From the welcome menu, **Open floor plan** opens the PNG in a separate tab.
-- Open Grooming Room 1 and turn on **Rinse hose**. Room 2 starts off; toggling it does not change Room 1. Turn each off and confirm its spray disappears.
+- Open **Layers** and toggle each grooming room's rinse hose independently; confirm its spray appears and disappears.
 - Inspect the prep worktop and storage shelves in Walk inside; the new supplies stay on the fixtures and leave the aisles clear.
 - Orbit, pan, zoom and reset work with mouse and touch.
 - Every labelled room opens the correct information panel.
