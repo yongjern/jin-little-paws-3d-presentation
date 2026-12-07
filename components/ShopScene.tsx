@@ -301,7 +301,7 @@ function StaffWC({wood}:{wood:string}) {
 function Hamster({p,color="#c58b63",phase=0,held=false}:{p:[number,number,number];color?:string;phase?:number;held?:boolean}) {
   const g=useRef<THREE.Group>(null);
   useFrame(({clock,camera})=>{const t=clock.elapsedTime+phase;if(g.current){if(held){const forward=new THREE.Vector3();camera.getWorldDirection(forward);g.current.position.copy(camera.position).add(forward.multiplyScalar(1.05)).add(new THREE.Vector3(0,-.55,0));g.current.rotation.set(0,camera.rotation.y+Math.PI,0)}else{g.current.position.x=p[0]+Math.sin(t*.42)*.38;g.current.position.y=p[1]+Math.abs(Math.sin(t*2.2))*.025;g.current.position.z=p[2];g.current.rotation.y=Math.cos(t*.42)>0?Math.PI/2:-Math.PI/2}}});
-  return <group ref={g} position={p} scale={.507}>
+  return <group ref={g} position={p} scale={.2535}>
     {/* round body and cream belly */}
     <mesh castShadow position={[0,.34,0]} scale={[1,.9,1.24]}><sphereGeometry args={[.37,24,18]}/><meshStandardMaterial color={color} roughness={.9}/></mesh>
     <mesh position={[0,.33,.34]} scale={[.82,.9,.42]}><sphereGeometry args={[.25,20,16]}/><meshStandardMaterial color="#f1ddc2" roughness={1}/></mesh>

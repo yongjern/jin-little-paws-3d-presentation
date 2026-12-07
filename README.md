@@ -25,6 +25,8 @@ procedural 3D environment without remote models or textures.
   storage, enrichment, boarding and food-preparation circulation.
 - **Presentation layers:** walls, transparent X-ray walls, ceiling, furniture,
   room zones, labels, hamsters and animations.
+- **Layers panel:** choose **Layers** to open layer controls in the right-side
+  detail area; room details return when the panel closes.
 - **Design controls:** three coordinated material schemes, lighting intensity,
   and day/evening modes.
 - **Responsive controls:** keyboard and mouse on desktop; swipe look and touch
@@ -94,6 +96,8 @@ environment variables, remote assets or custom build command are required.
 - Every labelled room opens the correct information panel.
 - Search, hide, isolate and restore operate from the room drawer.
 - Roof, walls, furniture, zones, labels and hamster layers toggle independently.
+- Open **Layers** with a room selected: layer controls replace the room detail
+  card, and closing them restores it.
 - Walk mode responds to keyboard, dragging and the mobile joystick without leaving the shell.
 - In Walk inside, turn off Floating room labels and aim at a retail shelf: the center ring and fixture name still appear. Hiding furniture clears the name but leaves the ring.
 - Use Walk here from a room card while already walking to jump to that room. In the room drawer, Show restores a room even if another room is isolated.
